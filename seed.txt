@@ -1,0 +1,4 @@
+# Примеры ссылок для начального импорта (флаг -seed)
+https://go.dev/doc/
+https://pkg.go.dev/
+https://gobyexample.com/

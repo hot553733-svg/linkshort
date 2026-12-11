@@ -1,0 +1,146 @@
+openapi: 3.0.3
+info:
+  title: LinkShort API
+  description: Сервис сокращения ссылок со статистикой переходов.
+  version: 1.0.0
+paths:
+  /api/links:
+    post:
+      summary: Создать короткую ссылку
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+      responses:
+        '201':
+          description: Ссылка создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '400':
+          description: Некорректные данные
+        '409':
+          description: Такой код уже занят
+    get:
+      summary: Список всех ссылок
+      responses:
+        '200':
+          description: Массив ссылок
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Link'
+  /api/links/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Информация о ссылке и число переходов
+      responses:
+        '200':
+          description: Ссылка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '404':
+          description: Не найдена
+    delete:
+      summary: Удалить ссылку
+      responses:
+        '204':
+          description: Удалена
+        '404':
+          description: Не найдена
+  /api/links/export:
+    get:
+      summary: Экспорт всех ссылок в JSON-файл
+      responses:
+        '200':
+          description: Файл links.json
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Link'
+  /api/links/import:
+    post:
+      summary: Импорт ссылок из JSON-массива
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/CreateRequest'
+      responses:
+        '200':
+          description: Результат импорта
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  imported:
+                    type: integer
+                  skipped:
+                    type: integer
+  /{code}:
+    get:
+      summary: Переход по короткой ссылке (редирект 302)
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Редирект на исходный URL
+        '404':
+          description: Не найдена
+  /health:
+    get:
+      summary: Проверка работоспособности
+      responses:
+        '200':
+          description: OK
+components:
+  schemas:
+    CreateRequest:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          example: https://go.dev/doc/
+        code:
+          type: string
+          description: Необязательный свой код (3-32 символа)
+          example: godoc
+    Link:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        url:
+          type: string
+        clicks:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        short_url:
+          type: string
